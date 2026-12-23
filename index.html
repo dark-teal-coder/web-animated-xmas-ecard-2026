@@ -161,6 +161,8 @@
         /* Gentle floating animation when closed */
         .card-wrapper {
             animation: gentleFloat 5s ease-in-out infinite;
+            transform-origin: center center;
+            transition: margin-bottom 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
         .card-wrapper.is-open {
             animation: none;
@@ -598,18 +600,8 @@
                             </g>
                             <g transform="translate(202, 352)">
                                 <rect x="0" y="0" width="24" height="20" rx="2" fill="#17616f"/>
-                                <rect x="9.5" y="0" width="5" height="20" fill="#f1faee"/>
-                                <rect x="0" y="7.5" width="24" height="5" fill="#f1faee"/>
-                            </g>
-                        </svg>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- Open / Close Card Button Below Card -->
-        <button id="toggleBtn" class="mt-8 sm:mt-10 px-6 py-2.5 rounded-full bg-[#17616f] hover:bg-[#134e5a] active:scale-95 backdrop-blur-sm border border-[#17616f]/30 text-[#f3e5c3] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 shadow-lg cursor-pointer">
+        /* Open / Close Card Button Below Card */
+        <button id="toggleBtn" class="relative z-20 mt-8 sm:mt-10 px-6 py-2.5 rounded-full bg-[#17616f] hover:bg-[#134e5a] active:scale-95 backdrop-blur-sm border border-[#17616f]/30 text-[#f3e5c3] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 shadow-lg cursor-pointer">
             Open Card
         </button>
     </main>
@@ -634,21 +626,34 @@
                 const spreadW = pageW * 2;
                 const spreadH = pageH;
 
-                // Target ~75% of the viewport width and height for the open two-page spread
-                const targetW = window.innerWidth * 0.75;
-                const targetH = window.innerHeight * 0.75;
-                const scale = Math.min(targetW / spreadW, targetH / spreadH);
+                // Reserve space at bottom for the Close Card button so it never overlaps
+                const btnSpace = 84;
+                const availW = window.innerWidth * 0.88;
+                const availH = Math.max(220, (window.innerHeight - btnSpace) * 0.75);
+
+                // Target ~75% coverage of the available viewport while keeping the spread centered
+                const scale = Math.min(availW / spreadW, availH / spreadH);
 
                 card.style.setProperty('--open-scale', scale.toFixed(3));
+
+                if (isOpen) {
+                    const scaledH = spreadH * scale;
+                    const extraBottom = Math.max(24, (scaledH - spreadH) / 2 + 24);
+                    wrapper.style.marginBottom = `${extraBottom}px`;
+                } else {
+                    wrapper.style.marginBottom = '';
+                }
             }
 
             updateOpenScale();
 
             function setCardState(open, event) {
+                isOpen = open;
                 if (open) {
                     updateOpenScale();
+                } else {
+                    wrapper.style.marginBottom = '';
                 }
-                isOpen = open;
                 card.classList.toggle('is-open', isOpen);
                 wrapper.classList.toggle('is-open', isOpen);
                 ambientGlow.classList.toggle('open', isOpen);
@@ -656,15 +661,12 @@
 
                 if (isOpen) {
                     toggleBtn.textContent = 'Close Card';
-                    // Keep button clear of the bottom edge of the open card
-                    toggleBtn.style.marginTop = '3.5rem';
                     // Trigger a celebratory burst of golden sparkles from center
                     const cx = event && event.clientX ? event.clientX : window.innerWidth / 2;
                     const cy = event && event.clientY ? event.clientY : window.innerHeight / 2;
                     spawnSparkles(cx, cy, 42);
                 } else {
                     toggleBtn.textContent = 'Open Card';
-                    toggleBtn.style.marginTop = '';
                 }
             }
 
