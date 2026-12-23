@@ -144,11 +144,13 @@
 
         /* Single-page sizing:
            - Closed: left = 50vw, width = 40vw (10% from right edge)
-           - Open:   left = 10vw, width = 40vw per page (2 pages = 80vw, 10% from left & right)
+           - Open:   spread spans 10vw to 90vw (80vw total = 40vw left + 40vw right)
+           Height is capped to viewport height minus button clearance so maximizing never clips.
         */
         .card-wrapper {
             --page-w: 40vw;
-            --page-h: min(72dvh, calc(40vw * 1.38));
+            --controls-reserve: 6.5rem;
+            --page-h: min(calc(100dvh - var(--controls-reserve)), calc(40vw * 1.38));
             position: relative;
             width: var(--page-w);
             height: var(--page-h);
@@ -157,7 +159,7 @@
             transform-origin: center center;
             transition:
                 margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
-                margin-bottom 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+                height 0.4s ease;
         }
 
         .card-wrapper.is-open {
@@ -278,15 +280,19 @@
             transition-delay: 0.95s;
         }
 
-        /* Button positioned directly below the active card area */
+        /* Button centered directly below the active card area:
+           - Closed: centered under [50vw, 90vw] -> left 50vw, width 40vw
+           - Open:   centered under [10vw, 90vw] -> left 10vw, width 80vw
+        */
         .controls-bar {
             position: relative;
             z-index: 20;
             width: 40vw;
             margin-left: 50vw;
-            margin-top: 1.5rem;
+            margin-top: 1.25rem;
             display: flex;
             justify-content: center;
+            flex-shrink: 0;
             transition:
                 margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
                 width 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
