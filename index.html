@@ -84,7 +84,7 @@
         /* Front Cover: Illustrated Winter Village Scene */
         .card-front {
             border-radius: 6px 14px 14px 6px;
-            background: #e1ebf7;
+            background: #e6eef9;
             box-shadow:
                 0 25px 55px -10px rgba(0, 0, 0, 0.45),
                 inset 2px 0 4px rgba(255, 255, 255, 0.25),
@@ -97,16 +97,22 @@
             border: none;
         }
 
-        /* Ensure front cover artwork stays properly layered with the snowfall canvas */
+        /* Ensure front cover artwork fills the full page width seamlessly */
         .card-front-content {
             position: relative;
             z-index: 2;
             width: 100%;
             height: 100%;
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            align-items: stretch;
+            justify-content: stretch;
+        }
+
+        .card-artwork-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            flex: 1 1 auto;
         }
 
         /* Spine highlight on the left edge of the front cover */
@@ -233,8 +239,8 @@
                 inset -12px 0 24px -10px rgba(23, 97, 111, 0.14);
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            align-items: stretch;
+            justify-content: stretch;
             padding: 0;
             border: 1px solid rgba(23, 97, 111, 0.18);
         }
@@ -355,12 +361,12 @@
                         <canvas id="frontSnowCanvas"></canvas>
 
                         <div class="card-front-content">
-                            <!-- Use meet so the full village and text never get cropped into a narrow strip -->
-                            <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <!-- Use slice so the sky, hills, and snow fill edge-to-edge with zero side bars -->
+                            <svg class="card-artwork-svg" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                 <!-- Full background fill for seamless edge coverage -->
-                                <rect x="0" y="0" width="340" height="470" fill="#e6eef9"/>
-                                <!-- Deep Teal Winter Night Sky -->
-                                <rect x="0" y="0" width="340" height="220" fill="#17616f"/>
+                                <rect x="-120" y="-40" width="580" height="550" fill="#e6eef9"/>
+                                <!-- Deep Teal Winter Night Sky extended past edges -->
+                                <rect x="-120" y="-40" width="580" height="260" fill="#17616f"/>
 
                                 <!-- Distant Tiny Evergreen Trees on Horizon -->
                                 <g fill="#0e9f76">
@@ -370,10 +376,10 @@
                                     <polygon points="295,180 289,194 301,194"/>
                                 </g>
 
-                                <!-- Rolling Snowy Hills (Layered) -->
-                                <path d="M0 165 Q 85 198 170 175 T 340 190 L 340 470 L 0 470 Z" fill="#c9d8ec"/>
-                                <path d="M0 205 Q 110 175 215 210 T 340 185 L 340 470 L 0 470 Z" fill="#d7e4f3"/>
-                                <path d="M0 225 Q 160 285 340 245 L 340 470 L 0 470 Z" fill="#e6eef9"/>
+                                <!-- Rolling Snowy Hills extended past horizontal edges -->
+                                <path d="M-120 165 Q 85 198 170 175 T 460 190 L 460 510 L -120 510 Z" fill="#c9d8ec"/>
+                                <path d="M-120 205 Q 110 175 215 210 T 460 185 L 460 510 L -120 510 Z" fill="#d7e4f3"/>
+                                <path d="M-120 225 Q 160 285 460 245 L 460 510 L -120 510 Z" fill="#e6eef9"/>
 
                                 <!-- Small Tree on Left Hill Slope -->
                                 <g transform="translate(65, 222)">
@@ -464,9 +470,9 @@
 
                     <!-- INSIDE LEFT PANEL (Matching Illustrated Winter Village Theme) -->
                     <div class="card-face card-inside-left">
-                        <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <rect x="0" y="0" width="340" height="470" fill="#e6eef9"/>
-                            <path d="M0 0 H340 V248 Q 255 212 170 240 T 0 226 Z" fill="#17616f"/>
+                        <svg class="card-artwork-svg" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="-120" y="-40" width="580" height="550" fill="#e6eef9"/>
+                            <path d="M-120 -40 H460 V248 Q 255 212 170 240 T -120 226 Z" fill="#17616f"/>
 
                             <g fill="#ffffff" opacity="0.85">
                                 <circle cx="48" cy="48" r="2.5"/>
@@ -486,9 +492,9 @@
                                 <polygon points="292,222 287,236 297,236"/>
                             </g>
 
-                            <path d="M0 228 Q 90 258 180 232 T 340 246 L 340 470 L 0 470 Z" fill="#c9d8ec"/>
-                            <path d="M0 278 Q 160 248 340 292 L 340 470 L 0 470 Z" fill="#d7e4f3"/>
-                            <path d="M0 330 Q 170 368 340 326 L 340 470 L 0 470 Z" fill="#eef4fb"/>
+                            <path d="M-120 228 Q 90 258 180 232 T 460 246 L 460 510 L -120 510 Z" fill="#c9d8ec"/>
+                            <path d="M-120 278 Q 160 248 460 292 L 460 510 L -120 510 Z" fill="#d7e4f3"/>
+                            <path d="M-120 330 Q 170 368 460 326 L 460 510 L -120 510 Z" fill="#eef4fb"/>
 
                             <g transform="translate(170, 128)">
                                 <ellipse cx="0" cy="242" rx="54" ry="12" fill="#c9d8ec"/>
