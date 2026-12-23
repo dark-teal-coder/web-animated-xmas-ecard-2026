@@ -153,7 +153,7 @@
             }
         }
 
-        /* Shift the entire card container right when open and scale to ~75% of viewport */
+        /* Shift the entire card container right when open without zooming */
         .card-container.is-open {
             transform: translateX(50%) scale(var(--open-scale, 1));
         }
@@ -634,10 +634,10 @@
                 const spreadW = pageW * 2;
                 const spreadH = pageH;
 
-                // Target ~75% of the viewport width and height while keeping aspect ratio
-                const scaleX = (window.innerWidth * 0.75) / spreadW;
-                const scaleY = (window.innerHeight * 0.75) / spreadH;
-                const scale = Math.min(scaleX, scaleY);
+                // Keep natural 1x size unless the viewport is smaller than the open spread
+                const scaleX = (window.innerWidth * 0.92) / spreadW;
+                const scaleY = (window.innerHeight * 0.78) / spreadH;
+                const scale = Math.min(1, scaleX, scaleY);
 
                 card.style.setProperty('--open-scale', scale.toFixed(3));
             }
@@ -656,12 +656,15 @@
 
                 if (isOpen) {
                     toggleBtn.textContent = 'Close Card';
+                    // Keep button clear of the bottom edge of the open card
+                    toggleBtn.style.marginTop = '3.5rem';
                     // Trigger a celebratory burst of golden sparkles from center
                     const cx = event && event.clientX ? event.clientX : window.innerWidth / 2;
                     const cy = event && event.clientY ? event.clientY : window.innerHeight / 2;
                     spawnSparkles(cx, cy, 42);
                 } else {
                     toggleBtn.textContent = 'Open Card';
+                    toggleBtn.style.marginTop = '';
                 }
             }
 
