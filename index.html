@@ -33,7 +33,7 @@
             min-height: 100dvh;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             position: relative;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
@@ -80,18 +80,19 @@
             pointer-events: none;
             z-index: 4;
         }
+
         /* Front Cover: Illustrated Winter Village Scene */
         .card-front {
             border-radius: 6px 14px 14px 6px;
             background: #e1ebf7;
-            box-shadow: 
-                0 25px 55px -10px rgba(0, 0, 0, 0.65),
-                inset 2px 0 4px rgba(255, 255, 255, 0.15),
-                inset -2px 0 6px rgba(0, 0, 0, 0.25);
+            box-shadow:
+                0 25px 55px -10px rgba(0, 0, 0, 0.45),
+                inset 2px 0 4px rgba(255, 255, 255, 0.25),
+                inset -2px 0 6px rgba(0, 0, 0, 0.18);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: center;
             padding: 0;
             border: none;
         }
@@ -105,7 +106,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: center;
         }
 
         /* Spine highlight on the left edge of the front cover */
@@ -127,50 +128,51 @@
             z-index: 10;
             perspective: 1800px;
             width: 100%;
+            height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
-            padding: 1rem;
         }
 
-        /* The Card Book Container */
-        .card-container {
-            position: relative;
-            width: 280px;
-            height: 390px;
-            transform-style: preserve-3d;
-            transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
-            cursor: pointer;
-            /* When closed, keep centered */
-            transform: translateX(0);
-        }
-
-        @media (min-width: 640px) {
-            .card-container {
-                width: 340px;
-                height: 470px;
-            }
-        }
-
-        /* Shift the entire card container right when open without zooming */
-        .card-container.is-open {
-            transform: translateX(50%) scale(var(--open-scale, 1));
-        }
-
-        /* Gentle floating animation when closed */
+        /* Single-page sizing:
+           - Closed: left = 50vw, width = 40vw (10% from right edge)
+           - Open:   left = 10vw, width = 40vw per page (2 pages = 80vw, 10% from left & right)
+        */
         .card-wrapper {
+            --page-w: 40vw;
+            --page-h: min(72dvh, calc(40vw * 1.38));
+            position: relative;
+            width: var(--page-w);
+            height: var(--page-h);
+            margin-left: 50vw;
             animation: gentleFloat 5s ease-in-out infinite;
             transform-origin: center center;
-            transition: margin-bottom 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transition:
+                margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
+                margin-bottom 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
+
         .card-wrapper.is-open {
+            margin-left: 50vw;
             animation: none;
         }
 
         @keyframes gentleFloat {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* The Card Book Container */
+        .card-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            transform: translateX(0);
         }
 
         /* Inside Right Base Panel (stationary behind the front cover) */
@@ -179,17 +181,17 @@
             inset: 0;
             border-radius: 6px 14px 14px 6px;
             background-color: #e6eef9;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 75% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 55%),
                 linear-gradient(180deg, #f4f8fd 0%, #e1ebf7 100%);
-            box-shadow: 
+            box-shadow:
                 0 25px 50px -12px rgba(0, 0, 0, 0.35),
                 inset 12px 0 24px -10px rgba(23, 97, 111, 0.14);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1.75rem;
+            padding: clamp(1rem, 3vw, 2.25rem);
             text-align: center;
             border: 1px solid rgba(23, 97, 111, 0.18);
             z-index: 1;
@@ -206,7 +208,7 @@
         }
 
         .card-container.is-open .card-flap {
-            transform: rotateY(-172deg);
+            transform: rotateY(-180deg);
         }
 
         /* Common Face Styles */
@@ -218,66 +220,15 @@
             overflow: hidden;
         }
 
-        /* Ensure front cover artwork stays above the snowfall canvas */
-        .card-front-content {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        /* Spine highlight on the left edge of the front cover */
-        .card-front::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 10px;
-            width: 2px;
-            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.12) 10%, rgba(0,0,0,0.12) 90%, transparent);
-            box-shadow: 1px 0 2px rgba(255,255,255,0.25);
-            z-index: 3;
-        }
-
-        /* Gold Foil Border Frame */
-        .gold-frame {
-            position: absolute;
-            inset: 14px;
-            border: 1.5px solid rgba(218, 178, 92, 0.72);
-            border-radius: 4px 10px 10px 4px;
-            pointer-events: none;
-            z-index: 3;
-        }
-        .gold-frame-inner {
-            position: absolute;
-            inset: 20px;
-            border: 1px solid rgba(218, 178, 92, 0.35);
-            border-radius: 3px 8px 8px 3px;
-            pointer-events: none;
-            z-index: 3;
-        }
-
-        /* Gold Foil Text Gradient */
-        .gold-text {
-            background: linear-gradient(135deg, #f3e2a9 0%, #d4af37 45%, #aa7e24 80%, #f5e6b3 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
         /* Inside Left Panel (Back of the Front Flap) */
         .card-inside-left {
             transform: rotateY(180deg);
             border-radius: 14px 6px 6px 14px;
             background-color: #e6eef9;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 55%),
                 linear-gradient(180deg, #f4f8fd 0%, #e1ebf7 100%);
-            box-shadow: 
+            box-shadow:
                 0 25px 50px -12px rgba(0, 0, 0, 0.35),
                 inset -12px 0 24px -10px rgba(23, 97, 111, 0.14);
             display: flex;
@@ -293,11 +244,11 @@
             0%, 100% { opacity: 0.55; transform: scale(0.92); }
             50% { opacity: 1; transform: scale(1.12); }
         }
-        .twinkle-1 { transform-origin: center; transform-box: fill-box; animation: starTwinkle 2.8s ease-in-out infinite; }
-        .twinkle-2 { transform-origin: center; transform-box: fill-box; animation: starTwinkle 3.4s ease-in-out 0.6s infinite; }
-        .twinkle-3 { transform-origin: center; transform-box: fill-box; animation: starTwinkle 2.5s ease-in-out 1.2s infinite; }
-        .twinkle-4 { transform-origin: center; transform-box: fill-box; animation: starTwinkle 3.9s ease-in-out 0.3s infinite; }
-        .twinkle-5 { transform-origin: center; transform-box: fill-box; animation: starTwinkle 3.1s ease-in-out 1.8s infinite; }
+        .twinkle-1 {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: starTwinkle 2.8s ease-in-out infinite;
+        }
 
         /* Reveal animation for the message inside */
         .reveal-item {
@@ -321,18 +272,22 @@
             transition-delay: 0.95s;
         }
 
-        /* Warm glow on the main message */
-        .warm-message-glow {
-            text-shadow: 0 2px 14px rgba(184, 134, 11, 0.22);
+        /* Button positioned directly below the active card area */
+        .controls-bar {
+            position: relative;
+            z-index: 20;
+            width: 40vw;
+            margin-left: 50vw;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            transition:
+                margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
+                width 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
-
-        /* Subtle Pulse on "Click to open" */
-        @keyframes softPulse {
-            0%, 100% { opacity: 0.65; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.03); }
-        }
-        .pulse-prompt {
-            animation: softPulse 2.6s ease-in-out infinite;
+        .controls-bar.is-open {
+            width: 80vw;
+            margin-left: 10vw;
         }
     </style>
 </head>
@@ -344,7 +299,7 @@
     <!-- Subtle Golden Sparkles Overlay Canvas -->
     <canvas id="sparkleCanvas"></canvas>
 
-    <!-- Main Centered Stage -->
+    <!-- Main Stage -->
     <main class="card-stage">
         <div id="cardWrapper" class="card-wrapper">
             <div id="greetingCard" class="card-container" role="button" tabindex="0" aria-label="Open Christmas Card">
@@ -352,13 +307,11 @@
                 <!-- STATIONARY RIGHT INSIDE PANEL (Message Side) -->
                 <div class="card-inside-right">
                     <!-- Matching winter teal & red holly accent -->
-                    <div class="flex items-center gap-2 mb-5 reveal-item reveal-delay-1">
+                    <div class="flex items-center gap-2 mb-4 reveal-item reveal-delay-1">
                         <div class="w-10 h-[1.5px] bg-gradient-to-r from-transparent to-[#17616f]/45"></div>
                         <svg class="w-6 h-6" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <!-- Left & right teal/green holly leaves -->
                             <path d="M14 14 C 9 10, 4 11, 2 16 C 6 16, 10 17, 14 14 Z" fill="#0ca678"/>
                             <path d="M14 14 C 19 10, 24 11, 26 16 C 22 16, 18 17, 14 14 Z" fill="#17616f"/>
-                            <!-- Three red holly berries matching the cover cottage -->
                             <circle cx="14" cy="12" r="2.6" fill="#f05044"/>
                             <circle cx="11.2" cy="14.5" r="2.3" fill="#d93e33"/>
                             <circle cx="16.8" cy="14.5" r="2.3" fill="#f05044"/>
@@ -367,19 +320,19 @@
                     </div>
 
                     <div class="reveal-item reveal-delay-2">
-                        <h1 class="font-script text-5xl sm:text-6xl text-[#17616f] leading-tight mb-2">
+                        <h1 class="font-script text-4xl sm:text-6xl text-[#17616f] leading-tight mb-1">
                             Merry Christmas
                         </h1>
-                        <p class="font-serif-elegant text-3xl sm:text-4xl font-semibold tracking-[0.22em] text-[#f05044]">
+                        <p class="font-serif-elegant text-2xl sm:text-4xl font-semibold tracking-[0.22em] text-[#f05044]">
                             2026
                         </p>
                     </div>
 
-                    <div class="w-16 h-[1.5px] bg-gradient-to-r from-transparent via-[#17616f]/35 to-transparent mt-5 mb-4 reveal-item reveal-delay-3"></div>
+                    <div class="w-16 h-[1.5px] bg-gradient-to-r from-transparent via-[#17616f]/35 to-transparent my-4 reveal-item reveal-delay-3"></div>
 
                     <!-- Personal Holiday Message & Signature -->
-                    <div class="reveal-item reveal-delay-3 px-2 sm:px-3">
-                        <p class="font-serif-elegant text-base sm:text-lg text-[#2c535b] leading-relaxed mb-3">
+                    <div class="reveal-item reveal-delay-3 px-2 sm:px-4">
+                        <p class="font-serif-elegant text-base sm:text-xl text-[#2c535b] leading-relaxed mb-3">
                             Wishing you a peaceful holiday season filled with good health, rest, and a bright start to the new year.
                         </p>
                         <p class="font-script text-2xl sm:text-3xl text-[#f05044]">
@@ -402,8 +355,10 @@
                         <canvas id="frontSnowCanvas"></canvas>
 
                         <div class="card-front-content">
-                            <!-- Illustrated Winter Village SVG matching reference -->
-                            <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <!-- Use meet so the full village and text never get cropped into a narrow strip -->
+                            <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <!-- Full background fill for seamless edge coverage -->
+                                <rect x="0" y="0" width="340" height="470" fill="#e6eef9"/>
                                 <!-- Deep Teal Winter Night Sky -->
                                 <rect x="0" y="0" width="340" height="220" fill="#17616f"/>
 
@@ -431,66 +386,49 @@
 
                                 <!-- Red Cottage & Adjacent Teal House (Middle Left) -->
                                 <g transform="translate(68, 232)">
-                                    <!-- Small Green/Teal Side House (far right of red house) -->
                                     <polygon points="50,24 68,14 68,46 50,48" fill="#0ca678"/>
                                     <polygon points="48,25 60,13 70,22 58,28" fill="#ffffff"/>
                                     <polygon points="54,28 60,22 68,28 68,46 54,48" fill="#0b936b"/>
                                     <rect x="57" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
                                     <rect x="58" y="40" width="4" height="7" fill="#17616f"/>
 
-                                    <!-- Main Red House - Shaded Left Side Wall (3D perspective) -->
                                     <polygon points="2,14 26,18 26,48 2,42" fill="#c93b32"/>
-                                    <!-- Left Side Wall Windows (2x2 grid) -->
                                     <rect x="6" y="21" width="6" height="6" fill="#f7c948" opacity="0.85" rx="0.5"/>
                                     <rect x="15" y="22.5" width="6" height="6" fill="#17616f" opacity="0.6" rx="0.5"/>
                                     <rect x="6" y="31" width="6" height="6" fill="#f7c948" opacity="0.85" rx="0.5"/>
                                     <rect x="15" y="32.5" width="6" height="6" fill="#17616f" opacity="0.6" rx="0.5"/>
 
-                                    <!-- Main Red House - Front Gable Wall -->
                                     <polygon points="26,18 39,6 52,18 52,48 26,48" fill="#f05044"/>
-                                    <!-- Front Wall Windows (2x2) & Teal Door -->
                                     <rect x="31" y="20" width="5" height="6" fill="#f7c948" rx="0.5"/>
                                     <rect x="41" y="20" width="5" height="6" fill="#f7c948" rx="0.5"/>
                                     <rect x="31" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
                                     <rect x="41" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
                                     <rect x="36" y="39" width="6" height="9" fill="#0ca678" rx="0.5"/>
 
-                                    <!-- Snowy Sloped Roof -->
                                     <polygon points="-1,15 16,4 39,6 26,19" fill="#ffffff"/>
                                     <polygon points="26,18 39,5 54,17 51,19 39,8 27,20" fill="#eef4fb"/>
                                 </g>
 
                                 <!-- Teal Village Houses / Church Cluster (Lower Right) -->
                                 <g transform="translate(166, 266)">
-                                    <!-- Small Far-Left Dark Teal Wing -->
                                     <polygon points="2,42 16,30 30,42 30,82 2,82" fill="#17616f"/>
                                     <polygon points="-1,43 16,28 33,43 30,45 16,32 2,45" fill="#ffffff"/>
                                     <rect x="13" y="48" width="6" height="8" fill="#f7c948" rx="0.5"/>
                                     <rect x="14" y="70" width="6" height="12" fill="#0f3c46" rx="0.5"/>
 
-                                    <!-- Tall Central Tower -->
-                                    <!-- Tower Front Face (Bright Teal) -->
                                     <polygon points="30,18 44,4 58,18 58,82 30,82" fill="#0ca678"/>
-                                    <!-- Tower Shaded Right Side -->
                                     <polygon points="58,18 70,12 70,48 58,52" fill="#17616f"/>
-                                    <!-- Tower Snowy Roof -->
                                     <polygon points="27,19 44,2 59,16 57,19 44,6 29,21" fill="#ffffff"/>
                                     <polygon points="44,2 57,0 72,11 58,18" fill="#eef4fb"/>
-                                    <!-- Tower Arched Window -->
                                     <rect x="38" y="24" width="12" height="11" fill="#17616f" rx="2"/>
                                     <line x1="44" y1="24" x2="44" y2="35" stroke="#0ca678" stroke-width="1"/>
                                     <line x1="38" y1="29.5" x2="50" y2="29.5" stroke="#0ca678" stroke-width="1"/>
 
-                                    <!-- Main Attached Hall / Gable (Center-Right) -->
-                                    <!-- Front Bright Teal Gable -->
                                     <polygon points="34,50 62,34 90,50 90,82 34,82" fill="#0ca678"/>
-                                    <!-- Hall Shaded Right Side Wing -->
                                     <polygon points="90,50 130,44 130,78 90,82" fill="#17616f"/>
-                                    <!-- Hall Snowy Sloped Roof -->
                                     <polygon points="62,34 98,28 133,43 90,50" fill="#ffffff"/>
                                     <polygon points="30,52 62,32 92,49 89,52 62,36 33,54" fill="#eef4fb"/>
 
-                                    <!-- Hall Front Windows & Door -->
                                     <rect x="46" y="54" width="10" height="10" fill="#f7c948" rx="0.5"/>
                                     <line x1="51" y1="54" x2="51" y2="64" stroke="#0ca678" stroke-width="1"/>
                                     <line x1="46" y1="59" x2="56" y2="59" stroke="#0ca678" stroke-width="1"/>
@@ -498,25 +436,12 @@
                                     <rect x="66" y="54" width="10" height="10" fill="#17616f" opacity="0.7" rx="0.5"/>
                                     <rect x="54" y="70" width="14" height="12" fill="#0f3c46" rx="1"/>
 
-                                    <!-- Hall Right Wing Windows -->
                                     <rect x="98" y="55" width="9" height="9" fill="#f7c948" rx="0.5"/>
                                     <line x1="102.5" y1="55" x2="102.5" y2="64" stroke="#17616f" stroke-width="1"/>
                                     <line x1="98" y1="59.5" x2="107" y2="59.5" stroke="#17616f" stroke-width="1"/>
 
                                     <rect x="114" y="54" width="8" height="9" fill="#0f3c46" opacity="0.6" rx="0.5"/>
-                                    <!-- Soft Snowbank overlapping bottom right edge -->
                                     <path d="M40,84 Q 88,68 138,78 L 138,94 L 30,94 Z" fill="#e6eef9"/>
-                                </g>
-
-                                <!-- Teal Village Houses (Lower Right) -->
-                                <g transform="translate(175, 290)">
-                                    <rect x="0" y="14" width="38" height="40" fill="#17616f"/>
-                                    <polygon points="-4,16 19,2 42,16" fill="#ffffff"/>
-                                    <rect x="14" y="24" width="10" height="10" fill="#f7c948" rx="1"/>
-                                    <rect x="38" y="4" width="44" height="50" fill="#0ca678"/>
-                                    <polygon points="34,6 60,-10 86,6" fill="#ffffff"/>
-                                    <rect x="52" y="18" width="14" height="12" fill="#f7c948" rx="1"/>
-                                    <rect x="54" y="38" width="10" height="16" fill="#17616f"/>
                                 </g>
 
                                 <!-- Rounded Decorated Christmas Tree (Lower Left) -->
@@ -539,12 +464,10 @@
 
                     <!-- INSIDE LEFT PANEL (Matching Illustrated Winter Village Theme) -->
                     <div class="card-face card-inside-left">
-                        <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <!-- Soft Snowy Background & Teal Arch Sky matching the cover -->
+                        <svg class="w-full h-full block" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <rect x="0" y="0" width="340" height="470" fill="#e6eef9"/>
                             <path d="M0 0 H340 V248 Q 255 212 170 240 T 0 226 Z" fill="#17616f"/>
 
-                            <!-- Gentle Snowflakes in the Sky -->
                             <g fill="#ffffff" opacity="0.85">
                                 <circle cx="48" cy="48" r="2.5"/>
                                 <circle cx="110" cy="82" r="2"/>
@@ -556,7 +479,6 @@
                                 <circle cx="300" cy="152" r="2.4"/>
                             </g>
 
-                            <!-- Distant Tiny Horizon Trees -->
                             <g fill="#0e9f76">
                                 <polygon points="44,218 37,236 51,236"/>
                                 <polygon points="58,224 53,238 63,238"/>
@@ -564,35 +486,26 @@
                                 <polygon points="292,222 287,236 297,236"/>
                             </g>
 
-                            <!-- Rolling Snowy Hills -->
                             <path d="M0 228 Q 90 258 180 232 T 340 246 L 340 470 L 0 470 Z" fill="#c9d8ec"/>
                             <path d="M0 278 Q 160 248 340 292 L 340 470 L 0 470 Z" fill="#d7e4f3"/>
                             <path d="M0 330 Q 170 368 340 326 L 340 470 L 0 470 Z" fill="#eef4fb"/>
 
-                            <!-- Centered Matching Illustrated Christmas Tree -->
                             <g transform="translate(170, 128)">
-                                <!-- Soft Snow Shadow under Tree -->
                                 <ellipse cx="0" cy="242" rx="54" ry="12" fill="#c9d8ec"/>
-                                <!-- Trunk -->
                                 <rect x="-10" y="212" width="20" height="30" rx="4" fill="#9c6644"/>
-                                <!-- Rounded Cone Foliage matching cover tree -->
                                 <path d="M0 0 C -34 72, -64 166, -64 198 C -64 232, 64 232, 64 198 C 64 166, 34 72, 0 0 Z" fill="#0ca678"/>
-                                <!-- Gold Garlands -->
                                 <path d="M-24 68 Q 4 82 26 60" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
                                 <path d="M-40 120 Q 0 136 38 110" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
                                 <path d="M-54 174 Q 4 192 52 162" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                <!-- Colorful Ornaments matching cover -->
                                 <circle cx="-12" cy="70" r="6" fill="#1d3557"/>
                                 <circle cx="18" cy="116" r="6.5" fill="#f05044"/>
                                 <circle cx="-24" cy="140" r="6" fill="#457b9d"/>
                                 <circle cx="10" cy="176" r="6.5" fill="#f05044"/>
                                 <circle cx="-32" cy="194" r="6" fill="#1d3557"/>
                                 <circle cx="34" cy="192" r="6" fill="#f1faee"/>
-                                <!-- Warm Gold Star Topper -->
                                 <path class="twinkle-1" d="M0 -18 L4.5 -5.5 L17.5 -5.5 L7 2.5 L11 15 L0 7 L-11 15 L-7 2.5 L-17.5 -5.5 L-4.5 -5.5 Z" fill="#f7c948"/>
                             </g>
 
-                            <!-- Cozy Mini Gift Boxes at the Base of the Tree -->
                             <g transform="translate(108, 346)">
                                 <rect x="0" y="0" width="28" height="24" rx="2" fill="#f05044"/>
                                 <rect x="11" y="0" width="6" height="24" fill="#f7c948"/>
@@ -611,67 +524,33 @@
         </div>
 
         <!-- Open / Close Card Button Below Card -->
-        <button id="toggleBtn" class="relative z-20 mt-8 sm:mt-10 px-6 py-2.5 rounded-full bg-[#17616f] hover:bg-[#134e5a] active:scale-95 backdrop-blur-sm border border-[#17616f]/30 text-[#f3e5c3] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 shadow-lg cursor-pointer">
-            Open Card
-        </button>
+        <div id="controlsBar" class="controls-bar">
+            <button id="toggleBtn" class="px-6 py-2.5 rounded-full bg-[#17616f] hover:bg-[#134e5a] active:scale-95 backdrop-blur-sm border border-[#17616f]/30 text-[#f3e5c3] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 shadow-lg cursor-pointer">
+                Open Card
+            </button>
+        </div>
     </main>
 
     <script>
         (function() {
-            // --- Card Open/Close Interaction ---
             const card = document.getElementById('greetingCard');
             const wrapper = document.getElementById('cardWrapper');
+            const controlsBar = document.getElementById('controlsBar');
             const ambientGlow = document.getElementById('ambientGlow');
             const toggleBtn = document.getElementById('toggleBtn');
             let isOpen = false;
-
-            // Declare sparkles early so it is always initialized before any click event
             const sparkles = [];
-
-            function updateOpenScale() {
-                // Base single-page dimensions (matches CSS media query)
-                const isDesktop = window.innerWidth >= 640;
-                const pageW = isDesktop ? 340 : 280;
-                const pageH = isDesktop ? 470 : 390;
-                const spreadW = pageW * 2;
-                const spreadH = pageH;
-
-                // Reserve space at bottom for the Close Card button so it never overlaps
-                const btnSpace = 84;
-                const availW = window.innerWidth * 0.88;
-                const availH = Math.max(220, (window.innerHeight - btnSpace) * 0.75);
-
-                // Target ~75% coverage of the available viewport while keeping the spread centered
-                const scale = Math.min(availW / spreadW, availH / spreadH);
-
-                card.style.setProperty('--open-scale', scale.toFixed(3));
-
-                if (isOpen) {
-                    const scaledH = spreadH * scale;
-                    const extraBottom = Math.max(24, (scaledH - spreadH) / 2 + 24);
-                    wrapper.style.marginBottom = `${extraBottom}px`;
-                } else {
-                    wrapper.style.marginBottom = '';
-                }
-            }
-
-            updateOpenScale();
 
             function setCardState(open, event) {
                 isOpen = open;
-                if (open) {
-                    updateOpenScale();
-                } else {
-                    wrapper.style.marginBottom = '';
-                }
                 card.classList.toggle('is-open', isOpen);
                 wrapper.classList.toggle('is-open', isOpen);
+                controlsBar.classList.toggle('is-open', isOpen);
                 ambientGlow.classList.toggle('open', isOpen);
                 card.setAttribute('aria-label', isOpen ? 'Close Christmas Card' : 'Open Christmas Card');
 
                 if (isOpen) {
                     toggleBtn.textContent = 'Close Card';
-                    // Trigger a celebratory burst of golden sparkles from center
                     const cx = event && event.clientX ? event.clientX : window.innerWidth / 2;
                     const cy = event && event.clientY ? event.clientY : window.innerHeight / 2;
                     spawnSparkles(cx, cy, 42);
@@ -685,7 +564,6 @@
                 setCardState(!isOpen, e);
             });
 
-            // Keyboard accessibility (Enter / Space)
             card.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -698,7 +576,6 @@
                 setCardState(!isOpen, e);
             });
 
-            // Clicking anywhere on the winter night background triggers a gentle sparkle burst
             document.body.addEventListener('click', (e) => {
                 spawnSparkles(e.clientX, e.clientY, 18);
             });
@@ -743,7 +620,6 @@
                 width = sparkleCanvas.width = window.innerWidth;
                 height = sparkleCanvas.height = window.innerHeight;
                 resizeFrontCanvas();
-                updateOpenScale();
             });
 
             function spawnSparkles(x, y, count) {
@@ -769,7 +645,6 @@
             function animate() {
                 tick++;
 
-                // 1. Draw & update falling snow strictly inside the card's front cover
                 if (frontCtx) {
                     frontCtx.clearRect(0, 0, frontWidth, frontHeight);
                     for (let i = 0; i < snowflakes.length; i++) {
@@ -794,13 +669,12 @@
                     }
                 }
 
-                // 2. Draw & update golden sparkles on the full-screen overlay
                 sparkleCtx.clearRect(0, 0, width, height);
                 for (let i = sparkles.length - 1; i >= 0; i--) {
                     const s = sparkles[i];
                     s.x += s.vx;
                     s.y += s.vy;
-                    s.vy += 0.03; // gentle gravity
+                    s.vy += 0.03;
                     s.vx *= 0.985;
                     s.alpha -= s.decay;
 
