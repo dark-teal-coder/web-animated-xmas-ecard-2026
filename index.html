@@ -1,67 +1,778 @@
-/* Keep the card in its true 340:470 (1:1.38) portrait aspect ratio on ALL screens */
-.card-wrapper {
-    --controls-reserve: 6.5rem;
-    --page-h: min(calc(100dvh - var(--controls-reserve)), calc(40vw * 1.38));
-    --page-w: min(40vw, calc(var(--page-h) / 1.38));
-    position: relative;
-    width: var(--page-w);
-    height: var(--page-h);
-    margin-left: 50vw;
-    animation: gentleFloat 5s ease-in-out infinite;
-    transform-origin: center center;
-    transition:
-        margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
-        width 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
-        height 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas 2026</title>
+    <!-- Tailwind CSS for responsive layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Elegant Serif & Script pairing -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 
-.card-wrapper.is-open {
-    margin-left: 50vw;
-    animation: none;
-}
+    <style>
+        /* Custom Fonts */
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .font-sans-clean {
+            font-family: 'Inter', sans-serif;
+        }
 
-/* Mobile Portrait & Narrow Screens */
-@media (max-width: 768px) {
-    .card-wrapper {
-        --controls-reserve: 6rem;
-        --max-w: min(82vw, 340px);
-        --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
-        --page-w: min(var(--max-w), calc(var(--page-h) / 1.38));
-        margin-left: calc((100vw - var(--page-w)) / 2);
-    }
+        /* Bright Winter Background matching the cover's snowy hills & teal sky */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #eef4fb 0%, #c9d8ec 55%, #8fb1c4 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    .card-wrapper.is-open {
-        --max-w: 45vw;
-        --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
-        --page-w: min(var(--max-w), calc(var(--page-h) / 1.38));
-        margin-left: 50vw;
-    }
+        /* Ambient subtle warm glow behind the card */
+        .ambient-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 75vw;
+            height: 75vw;
+            max-width: 720px;
+            max-height: 720px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(23, 97, 111, 0.12) 45%, transparent 72%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 1.2s ease, transform 1.2s ease;
+        }
 
-    .controls-bar,
-    .controls-bar.is-open {
-        width: 100vw;
-        margin-left: 0;
-    }
-}
+        .ambient-glow.open {
+            opacity: 1.4;
+            transform: translate(-50%, -50%) scale(1.15);
+        }
 
-/* Phone Landscape (Short Viewport Height) */
-@media (max-height: 520px) and (orientation: landscape) {
-    .card-wrapper {
-        --controls-reserve: 4.5rem;
-        --page-h: calc(100dvh - var(--controls-reserve));
-        --page-w: calc(var(--page-h) / 1.38);
-        /* Center the closed card horizontally */
-        margin-left: calc((100vw - var(--page-w)) / 2);
-    }
+        /* Full-Screen Sparkle Overlay Canvas (out of flex flow) */
+        #sparkleCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
 
-    .card-wrapper.is-open {
-        margin-left: 50vw;
-    }
+        /* Dedicated Snow Canvas inside the Front Cover */
+        #frontSnowCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
 
-    .controls-bar,
-    .controls-bar.is-open {
-        width: 100vw;
-        margin-left: 0;
-        margin-top: 0.75rem;
-    }
-}
+        /* Front Cover: Illustrated Winter Village Scene */
+        .card-front {
+            border-radius: 6px 14px 14px 6px;
+            background: #e6eef9;
+            box-shadow:
+                0 25px 55px -10px rgba(0, 0, 0, 0.45),
+                inset 2px 0 4px rgba(255, 255, 255, 0.25),
+                inset -2px 0 6px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: none;
+        }
+
+        /* Ensure front cover artwork fills the full page width seamlessly */
+        .card-front-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: stretch;
+            justify-content: stretch;
+        }
+
+        .card-artwork-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            flex: 1 1 auto;
+        }
+
+        /* Spine highlight on the left edge of the front cover */
+        .card-front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 10px;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.12) 10%, rgba(0,0,0,0.12) 90%, transparent);
+            box-shadow: 1px 0 2px rgba(255,255,255,0.25);
+            z-index: 5;
+        }
+
+        /* 3D Card Stage & Perspective */
+        .card-stage {
+            position: relative;
+            z-index: 10;
+            perspective: 1800px;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        /* Desktop sizing (preserved from your laptop layout):
+           Always locks each page to its true 1:1.38 portrait aspect ratio
+           matching the 340x470 SVG viewBox so artwork never crops in landscape.
+        */
+        .card-wrapper {
+            --max-w: 40vw;
+            --controls-reserve: 6.5rem;
+            --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
+            --page-w: calc(var(--page-h) / 1.38);
+            position: relative;
+            width: var(--page-w);
+            height: var(--page-h);
+            margin-left: 50vw;
+            animation: gentleFloat 5s ease-in-out infinite;
+            transform-origin: center center;
+            transition:
+                margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
+                width 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
+                height 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .card-wrapper.is-open {
+            margin-left: 50vw;
+            animation: none;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* The Card Book Container */
+        .card-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            transform: translateX(0);
+        }
+
+        /* Inside Right Base Panel (stationary behind the front cover) */
+        .card-inside-right {
+            position: absolute;
+            inset: 0;
+            border-radius: 6px 14px 14px 6px;
+            background-color: #e6eef9;
+            background-image:
+                radial-gradient(circle at 75% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 55%),
+                linear-gradient(180deg, #f4f8fd 0%, #e1ebf7 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.35),
+                inset 12px 0 24px -10px rgba(23, 97, 111, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(0.65rem, 2.8vw, 2.25rem);
+            text-align: center;
+            border: 1px solid rgba(23, 97, 111, 0.18);
+            z-index: 1;
+        }
+
+        /* Responsive typography for the inside message */
+        .msg-title {
+            font-size: clamp(1.1rem, min(4.2vw, 6.2dvh), 3.75rem);
+            line-height: 1.1;
+        }
+        .msg-year {
+            font-size: clamp(0.8rem, min(2.5vw, 3.6dvh), 2.25rem);
+            letter-spacing: 0.22em;
+        }
+        .msg-body {
+            font-size: clamp(0.62rem, min(1.5vw, 2.5dvh), 1.25rem);
+            line-height: 1.4;
+        }
+        .msg-sign {
+            font-size: clamp(0.9rem, min(2.4vw, 3.8dvh), 1.875rem);
+        }
+        .msg-year {
+            font-size: clamp(0.95rem, 2.5vw, 2.25rem);
+            letter-spacing: 0.22em;
+        }
+        .msg-body {
+            font-size: clamp(0.7rem, 1.5vw, 1.25rem);
+            line-height: 1.45;
+        }
+        .msg-sign {
+            font-size: clamp(1.05rem, 2.4vw, 1.875rem);
+        }
+
+        /* Flipping Front Flap (holds Front Cover + Inside Left Panel) */
+        .card-flap {
+            position: absolute;
+            inset: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 1.15s cubic-bezier(0.28, 0.78, 0.24, 1);
+            z-index: 2;
+        }
+
+        .card-container.is-open .card-flap {
+            transform: rotateY(-180deg);
+        }
+
+        /* Common Face Styles */
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+        }
+
+        /* Inside Left Panel (Back of the Front Flap) */
+        .card-inside-left {
+            transform: rotateY(180deg);
+            border-radius: 14px 6px 6px 14px;
+            background-color: #e6eef9;
+            background-image:
+                radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 55%),
+                linear-gradient(180deg, #f4f8fd 0%, #e1ebf7 100%);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.35),
+                inset -12px 0 24px -10px rgba(23, 97, 111, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: stretch;
+            padding: 0;
+            border: 1px solid rgba(23, 97, 111, 0.18);
+        }
+
+        /* Gentle twinkling animation for hanging gold stars */
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.55; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        .twinkle-1 {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: starTwinkle 2.8s ease-in-out infinite;
+        }
+
+        /* Reveal animation for the message inside */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .card-container.is-open .reveal-delay-1 {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.45s;
+        }
+        .card-container.is-open .reveal-delay-2 {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.7s;
+        }
+        .card-container.is-open .reveal-delay-3 {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.95s;
+        }
+
+        /* Button centered directly below the active card area on desktop */
+        .controls-bar {
+            position: relative;
+            z-index: 20;
+            width: 40vw;
+            margin-left: 50vw;
+            margin-top: 1.25rem;
+            display: flex;
+            justify-content: center;
+            flex-shrink: 0;
+            transition:
+                margin-left 1.1s cubic-bezier(0.25, 0.8, 0.25, 1),
+                width 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .controls-bar.is-open {
+            width: 80vw;
+        /* Mobile & Short Landscape Viewport Overrides */
+        @media (max-width: 768px), (max-height: 560px) {
+            .card-wrapper {
+                --max-w: min(82vw, 340px);
+                --controls-reserve: 5.5rem;
+                --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
+                --page-w: calc(var(--page-h) / 1.38);
+                margin-left: calc((100vw - var(--page-w)) / 2);
+            }
+
+            /* When open on mobile or short landscape, fit the full 2-page spread inside 90vw */
+            .card-wrapper.is-open {
+                --max-w: 45vw;
+                --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
+                --page-w: calc(var(--page-h) / 1.38);
+                margin-left: 50vw;
+            }
+
+            .controls-bar {
+                width: 100vw;
+                margin-left: 0;
+                margin-top: 0.85rem;
+            }
+
+            .controls-bar.is-open {
+                width: 100vw;
+                margin-left: 0;
+            }
+
+            .card-inside-right .holly-divider {
+                margin-bottom: 0.4rem;
+            }
+            .card-inside-right .msg-divider {
+                margin-top: 0.4rem;
+                margin-bottom: 0.4rem;
+            }
+            .msg-body {
+                margin-bottom: 0.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Moonlight Glow -->
+    <div id="ambientGlow" class="ambient-glow"></div>
+
+    <!-- Subtle Golden Sparkles Overlay Canvas -->
+    <canvas id="sparkleCanvas"></canvas>
+
+    <!-- Main Stage -->
+    <main class="card-stage">
+        <div id="cardWrapper" class="card-wrapper">
+            <div id="greetingCard" class="card-container" role="button" tabindex="0" aria-label="Open Christmas Card">
+
+                <!-- STATIONARY RIGHT INSIDE PANEL (Message Side) -->
+                <div class="card-inside-right">
+                    <!-- Matching winter teal & red holly accent -->
+                    <div class="holly-divider flex items-center gap-2 mb-4 reveal-item reveal-delay-1">
+                        <div class="w-6 sm:w-10 h-[1.5px] bg-gradient-to-r from-transparent to-[#17616f]/45"></div>
+                        <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M14 14 C 9 10, 4 11, 2 16 C 6 16, 10 17, 14 14 Z" fill="#0ca678"/>
+                            <path d="M14 14 C 19 10, 24 11, 26 16 C 22 16, 18 17, 14 14 Z" fill="#17616f"/>
+                            <circle cx="14" cy="12" r="2.6" fill="#f05044"/>
+                            <circle cx="11.2" cy="14.5" r="2.3" fill="#d93e33"/>
+                            <circle cx="16.8" cy="14.5" r="2.3" fill="#f05044"/>
+                        </svg>
+                        <div class="w-6 sm:w-10 h-[1.5px] bg-gradient-to-l from-transparent to-[#17616f]/45"></div>
+                    </div>
+
+                    <div class="reveal-item reveal-delay-2">
+                        <h1 class="font-script msg-title text-[#17616f] mb-1">
+                            Merry Christmas
+                        </h1>
+                        <p class="font-serif-elegant msg-year font-semibold text-[#f05044]">
+                            2026
+                        </p>
+                    </div>
+
+                    <div class="msg-divider w-10 sm:w-16 h-[1.5px] bg-gradient-to-r from-transparent via-[#17616f]/35 to-transparent my-4 reveal-item reveal-delay-3"></div>
+
+                    <!-- Personal Holiday Message & Signature -->
+                    <div class="reveal-item reveal-delay-3 px-1 sm:px-4">
+                        <p class="font-serif-elegant msg-body text-[#2c535b] mb-3">
+                            Wishing you a peaceful holiday season filled with good health, rest, and a bright start to the new year.
+                        </p>
+                        <p class="font-script msg-sign text-[#f05044]">
+                            from Preesa
+                        </p>
+                    </div>
+
+                    <!-- Small decorative star matching the cover sky -->
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-[#e9c46a] mt-2 sm:mt-3 reveal-item reveal-delay-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2l2.2 6.8h7.1l-5.7 4.2 2.2 6.8L12 15.6 6.2 19.8l2.2-6.8-5.7-4.2h7.1z"/>
+                    </svg>
+                </div>
+
+                <!-- FLIPPING FRONT FLAP -->
+                <div class="card-flap">
+
+                    <!-- FRONT COVER -->
+                    <div class="card-face card-front">
+                        <!-- Falling Snow Canvas Clipped Inside the Card Cover -->
+                        <canvas id="frontSnowCanvas"></canvas>
+
+                        <div class="card-front-content">
+                            <svg class="card-artwork-svg" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="-120" y="-40" width="580" height="550" fill="#e6eef9"/>
+                                <rect x="-120" y="-40" width="580" height="260" fill="#17616f"/>
+
+                                <g fill="#0e9f76">
+                                    <polygon points="48,176 42,190 54,190"/>
+                                    <polygon points="222,162 216,178 228,178"/>
+                                    <polygon points="236,164 230,178 242,178"/>
+                                    <polygon points="295,180 289,194 301,194"/>
+                                </g>
+
+                                <path d="M-120 165 Q 85 198 170 175 T 460 190 L 460 510 L -120 510 Z" fill="#c9d8ec"/>
+                                <path d="M-120 205 Q 110 175 215 210 T 460 185 L 460 510 L -120 510 Z" fill="#d7e4f3"/>
+                                <path d="M-120 225 Q 160 285 460 245 L 460 510 L -120 510 Z" fill="#e6eef9"/>
+
+                                <g transform="translate(65, 222)">
+                                    <path d="M0 0 C -5 10, -7 18, 0 18 C 7 18, 5 10, 0 0 Z" fill="#0e9f76"/>
+                                </g>
+
+                                <text x="218" y="218" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="44" fill="#3a636a">Merry</text>
+                                <text x="212" y="258" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="46" fill="#3a636a">Christmas</text>
+
+                                <g transform="translate(68, 232)">
+                                    <polygon points="50,24 68,14 68,46 50,48" fill="#0ca678"/>
+                                    <polygon points="48,25 60,13 70,22 58,28" fill="#ffffff"/>
+                                    <polygon points="54,28 60,22 68,28 68,46 54,48" fill="#0b936b"/>
+                                    <rect x="57" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
+                                    <rect x="58" y="40" width="4" height="7" fill="#17616f"/>
+
+                                    <polygon points="2,14 26,18 26,48 2,42" fill="#c93b32"/>
+                                    <rect x="6" y="21" width="6" height="6" fill="#f7c948" opacity="0.85" rx="0.5"/>
+                                    <rect x="15" y="22.5" width="6" height="6" fill="#17616f" opacity="0.6" rx="0.5"/>
+                                    <rect x="6" y="31" width="6" height="6" fill="#f7c948" opacity="0.85" rx="0.5"/>
+                                    <rect x="15" y="32.5" width="6" height="6" fill="#17616f" opacity="0.6" rx="0.5"/>
+
+                                    <polygon points="26,18 39,6 52,18 52,48 26,48" fill="#f05044"/>
+                                    <rect x="31" y="20" width="5" height="6" fill="#f7c948" rx="0.5"/>
+                                    <rect x="41" y="20" width="5" height="6" fill="#f7c948" rx="0.5"/>
+                                    <rect x="31" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
+                                    <rect x="41" y="30" width="5" height="6" fill="#f7c948" rx="0.5"/>
+                                    <rect x="36" y="39" width="6" height="9" fill="#0ca678" rx="0.5"/>
+
+                                    <polygon points="-1,15 16,4 39,6 26,19" fill="#ffffff"/>
+                                    <polygon points="26,18 39,5 54,17 51,19 39,8 27,20" fill="#eef4fb"/>
+                                </g>
+
+                                <g transform="translate(166, 266)">
+                                    <polygon points="2,42 16,30 30,42 30,82 2,82" fill="#17616f"/>
+                                    <polygon points="-1,43 16,28 33,43 30,45 16,32 2,45" fill="#ffffff"/>
+                                    <rect x="13" y="48" width="6" height="8" fill="#f7c948" rx="0.5"/>
+                                    <rect x="14" y="70" width="6" height="12" fill="#0f3c46" rx="0.5"/>
+
+                                    <polygon points="30,18 44,4 58,18 58,82 30,82" fill="#0ca678"/>
+                                    <polygon points="58,18 70,12 70,48 58,52" fill="#17616f"/>
+                                    <polygon points="27,19 44,2 59,16 57,19 44,6 29,21" fill="#ffffff"/>
+                                    <polygon points="44,2 57,0 72,11 58,18" fill="#eef4fb"/>
+                                    <rect x="38" y="24" width="12" height="11" fill="#17616f" rx="2"/>
+                                    <line x1="44" y1="24" x2="44" y2="35" stroke="#0ca678" stroke-width="1"/>
+                                    <line x1="38" y1="29.5" x2="50" y2="29.5" stroke="#0ca678" stroke-width="1"/>
+
+                                    <polygon points="34,50 62,34 90,50 90,82 34,82" fill="#0ca678"/>
+                                    <polygon points="90,50 130,44 130,78 90,82" fill="#17616f"/>
+                                    <polygon points="62,34 98,28 133,43 90,50" fill="#ffffff"/>
+                                    <polygon points="30,52 62,32 92,49 89,52 62,36 33,54" fill="#eef4fb"/>
+
+                                    <rect x="46" y="54" width="10" height="10" fill="#f7c948" rx="0.5"/>
+                                    <line x1="51" y1="54" x2="51" y2="64" stroke="#0ca678" stroke-width="1"/>
+                                    <line x1="46" y1="59" x2="56" y2="59" stroke="#0ca678" stroke-width="1"/>
+
+                                    <rect x="66" y="54" width="10" height="10" fill="#17616f" opacity="0.7" rx="0.5"/>
+                                    <rect x="54" y="70" width="14" height="12" fill="#0f3c46" rx="1"/>
+
+                                    <rect x="98" y="55" width="9" height="9" fill="#f7c948" rx="0.5"/>
+                                    <line x1="102.5" y1="55" x2="102.5" y2="64" stroke="#17616f" stroke-width="1"/>
+                                    <line x1="98" y1="59.5" x2="107" y2="59.5" stroke="#17616f" stroke-width="1"/>
+
+                                    <rect x="114" y="54" width="8" height="9" fill="#0f3c46" opacity="0.6" rx="0.5"/>
+                                    <path d="M40,84 Q 88,68 138,78 L 138,94 L 30,94 Z" fill="#e6eef9"/>
+                                </g>
+
+                                <g transform="translate(88, 286)">
+                                    <rect x="-6" y="114" width="12" height="18" rx="2" fill="#9c6644"/>
+                                    <path d="M0 0 C -22 40, -40 90, -40 106 C -40 124, 40 124, 40 106 C 40 90, 22 40, 0 0 Z" fill="#0ca678"/>
+                                    <path d="M-16 38 Q 2 48 18 34" stroke="#e9c46a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                    <path d="M-26 68 Q 0 78 24 62" stroke="#e9c46a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                    <path d="M-34 94 Q 4 106 34 88" stroke="#e9c46a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                    <circle cx="-8" cy="40" r="4" fill="#1d3557"/>
+                                    <circle cx="12" cy="64" r="4.2" fill="#f05044"/>
+                                    <circle cx="-14" cy="78" r="4" fill="#457b9d"/>
+                                    <circle cx="6" cy="96" r="4.2" fill="#f05044"/>
+                                    <circle cx="-20" cy="102" r="3.8" fill="#1d3557"/>
+                                    <circle cx="22" cy="100" r="3.8" fill="#f1faee"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- INSIDE LEFT PANEL (Matching Illustrated Winter Village Theme) -->
+                    <div class="card-face card-inside-left">
+                        <svg class="card-artwork-svg" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="-120" y="-40" width="580" height="550" fill="#e6eef9"/>
+                            <path d="M-120 -40 H460 V248 Q 255 212 170 240 T -120 226 Z" fill="#17616f"/>
+
+                            <g fill="#ffffff" opacity="0.85">
+                                <circle cx="48" cy="48" r="2.5"/>
+                                <circle cx="110" cy="82" r="2"/>
+                                <circle cx="195" cy="42" r="3"/>
+                                <circle cx="278" cy="70" r="2.2"/>
+                                <circle cx="242" cy="126" r="1.8"/>
+                                <circle cx="64" cy="138" r="2.8"/>
+                                <circle cx="145" cy="155" r="1.8"/>
+                                <circle cx="300" cy="152" r="2.4"/>
+                            </g>
+
+                            <g fill="#0e9f76">
+                                <polygon points="44,218 37,236 51,236"/>
+                                <polygon points="58,224 53,238 63,238"/>
+                                <polygon points="274,214 267,234 281,234"/>
+                                <polygon points="292,222 287,236 297,236"/>
+                            </g>
+
+                            <path d="M-120 228 Q 90 258 180 232 T 460 246 L 460 510 L -120 510 Z" fill="#c9d8ec"/>
+                            <path d="M-120 278 Q 160 248 460 292 L 460 510 L -120 510 Z" fill="#d7e4f3"/>
+                            <path d="M-120 330 Q 170 368 460 326 L 460 510 L -120 510 Z" fill="#eef4fb"/>
+
+                            <g transform="translate(170, 128)">
+                                <ellipse cx="0" cy="242" rx="54" ry="12" fill="#c9d8ec"/>
+                                <rect x="-10" y="212" width="20" height="30" rx="4" fill="#9c6644"/>
+                                <path d="M0 0 C -34 72, -64 166, -64 198 C -64 232, 64 232, 64 198 C 64 166, 34 72, 0 0 Z" fill="#0ca678"/>
+                                <path d="M-24 68 Q 4 82 26 60" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M-40 120 Q 0 136 38 110" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M-54 174 Q 4 192 52 162" stroke="#e9c46a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <circle cx="-12" cy="70" r="6" fill="#1d3557"/>
+                                <circle cx="18" cy="116" r="6.5" fill="#f05044"/>
+                                <circle cx="-24" cy="140" r="6" fill="#457b9d"/>
+                                <circle cx="10" cy="176" r="6.5" fill="#f05044"/>
+                                <circle cx="-32" cy="194" r="6" fill="#1d3557"/>
+                                <circle cx="34" cy="192" r="6" fill="#f1faee"/>
+                                <path class="twinkle-1" d="M0 -18 L4.5 -5.5 L17.5 -5.5 L7 2.5 L11 15 L0 7 L-11 15 L-7 2.5 L-17.5 -5.5 L-4.5 -5.5 Z" fill="#f7c948"/>
+                            </g>
+
+                            <g transform="translate(108, 346)">
+                                <rect x="0" y="0" width="28" height="24" rx="2" fill="#f05044"/>
+                                <rect x="11" y="0" width="6" height="24" fill="#f7c948"/>
+                                <rect x="0" y="9" width="28" height="6" fill="#f7c948"/>
+                            </g>
+                            <g transform="translate(202, 352)">
+                                <rect x="0" y="0" width="24" height="20" rx="2" fill="#17616f"/>
+                                <rect x="10" y="0" width="4" height="20" fill="#f7c948"/>
+                                <rect x="0" y="8" width="24" height="4" fill="#f7c948"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Open / Close Card Button Below Card -->
+        <div id="controlsBar" class="controls-bar">
+            <button id="toggleBtn" class="px-6 py-2.5 rounded-full bg-[#17616f] hover:bg-[#134e5a] active:scale-95 backdrop-blur-sm border border-[#17616f]/30 text-[#f3e5c3] text-xs font-medium tracking-[0.2em] uppercase transition-all duration-300 shadow-lg cursor-pointer">
+                Open Card
+            </button>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            const card = document.getElementById('greetingCard');
+            const wrapper = document.getElementById('cardWrapper');
+            const controlsBar = document.getElementById('controlsBar');
+            const ambientGlow = document.getElementById('ambientGlow');
+            const toggleBtn = document.getElementById('toggleBtn');
+            let isOpen = false;
+            const sparkles = [];
+
+            function setCardState(open, event) {
+                isOpen = open;
+                card.classList.toggle('is-open', isOpen);
+                wrapper.classList.toggle('is-open', isOpen);
+                controlsBar.classList.toggle('is-open', isOpen);
+                ambientGlow.classList.toggle('open', isOpen);
+                card.setAttribute('aria-label', isOpen ? 'Close Christmas Card' : 'Open Christmas Card');
+
+                if (isOpen) {
+                    toggleBtn.textContent = 'Close Card';
+                    const cx = event && event.clientX ? event.clientX : window.innerWidth / 2;
+                    const cy = event && event.clientY ? event.clientY : window.innerHeight / 2;
+                    spawnSparkles(cx, cy, 42);
+                } else {
+                    toggleBtn.textContent = 'Open Card';
+                }
+
+                // Re-sync snow canvas dimensions after mobile card resize transition
+                setTimeout(resizeFrontCanvas, 950);
+            }
+
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setCardState(!isOpen, e);
+            });
+
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setCardState(!isOpen);
+                }
+            });
+
+            toggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setCardState(!isOpen, e);
+            });
+
+            document.body.addEventListener('click', (e) => {
+                spawnSparkles(e.clientX, e.clientY, 18);
+            });
+
+            // --- Front Cover Dedicated Snowfall Canvas ---
+            const frontCanvas = document.getElementById('frontSnowCanvas');
+            const frontCtx = frontCanvas ? frontCanvas.getContext('2d') : null;
+            let frontWidth = 0;
+            let frontHeight = 0;
+            const snowflakes = [];
+
+            function resizeFrontCanvas() {
+                if (!frontCanvas || !frontCanvas.parentElement) return;
+                const rect = frontCanvas.parentElement.getBoundingClientRect();
+                frontWidth = frontCanvas.width = rect.width || 340;
+                frontHeight = frontCanvas.height = rect.height || 470;
+            }
+
+            resizeFrontCanvas();
+
+            const snowCount = 75;
+            for (let i = 0; i < snowCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * frontWidth,
+                    y: Math.random() * frontHeight,
+                    radius: Math.random() * 2.4 + 0.7,
+                    speedY: Math.random() * 0.75 + 0.3,
+                    swayAmp: Math.random() * 0.45 + 0.15,
+                    swayFreq: Math.random() * 0.02 + 0.008,
+                    phase: Math.random() * Math.PI * 2,
+                    opacity: Math.random() * 0.65 + 0.25
+                });
+            }
+
+            // --- Full-Screen Golden Sparkles Canvas ---
+            const sparkleCanvas = document.getElementById('sparkleCanvas');
+            const sparkleCtx = sparkleCanvas.getContext('2d');
+            let width = sparkleCanvas.width = window.innerWidth;
+            let height = sparkleCanvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = sparkleCanvas.width = window.innerWidth;
+                height = sparkleCanvas.height = window.innerHeight;
+                resizeFrontCanvas();
+            });
+
+            if (typeof ResizeObserver !== 'undefined' && wrapper) {
+                new ResizeObserver(() => resizeFrontCanvas()).observe(wrapper);
+            }
+
+            function spawnSparkles(x, y, count) {
+                const colors = ['#fff4cc', '#f5d77f', '#d4af37', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 3.2 + 0.8;
+                    sparkles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 0.5,
+                        size: Math.random() * 2.8 + 1.2,
+                        alpha: 1,
+                        decay: Math.random() * 0.018 + 0.012,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            let tick = 0;
+
+            function animate() {
+                tick++;
+
+                if (frontCtx) {
+                    frontCtx.clearRect(0, 0, frontWidth, frontHeight);
+                    for (let i = 0; i < snowflakes.length; i++) {
+                        const f = snowflakes[i];
+                        f.y += f.speedY;
+                        f.x += Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
+
+                        if (f.y > frontHeight + 5) {
+                            f.y = -5;
+                            f.x = Math.random() * frontWidth;
+                        }
+                        if (f.x > frontWidth + 5) f.x = -5;
+                        if (f.x < -5) f.x = frontWidth + 5;
+
+                        const shimmer = Math.sin(tick * 0.04 + f.phase) * 0.12;
+                        const currentOpacity = Math.max(0.15, Math.min(1, f.opacity + shimmer));
+
+                        frontCtx.beginPath();
+                        frontCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                        frontCtx.fillStyle = `rgba(255, 252, 240, ${currentOpacity})`;
+                        frontCtx.fill();
+                    }
+                }
+
+                sparkleCtx.clearRect(0, 0, width, height);
+                for (let i = sparkles.length - 1; i >= 0; i--) {
+                    const s = sparkles[i];
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.vy += 0.03;
+                    s.vx *= 0.985;
+                    s.alpha -= s.decay;
+
+                    if (s.alpha <= 0) {
+                        sparkles.splice(i, 1);
+                        continue;
+                    }
+
+                    sparkleCtx.save();
+                    sparkleCtx.globalAlpha = s.alpha;
+                    sparkleCtx.fillStyle = s.color;
+                    sparkleCtx.beginPath();
+                    sparkleCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    sparkleCtx.fill();
+                    sparkleCtx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            window.onload = function() {
+                resizeFrontCanvas();
+                animate();
+            };
+        })();
+    </script>
+</body>
+</html>
