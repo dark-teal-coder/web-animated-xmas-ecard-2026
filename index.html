@@ -142,15 +142,14 @@
             justify-content: center;
         }
 
-        /* Desktop sizing (preserved from your laptop layout):
-           Always locks each page to its true 1:1.38 portrait aspect ratio
-           matching the 340x470 SVG viewBox so artwork never crops in landscape.
+        /* Desktop sizing:
+           Preserves the exact 340:470 (~1:1.38) portrait aspect ratio by capping
+           --page-w based on available viewport height so landscape phones never crop.
         */
         .card-wrapper {
-            --max-w: 40vw;
             --controls-reserve: 6.5rem;
-            --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
-            --page-w: calc(var(--page-h) / 1.38);
+            --page-w: min(40vw, calc((100dvh - var(--controls-reserve)) / 1.38));
+            --page-h: calc(var(--page-w) * 1.38);
             position: relative;
             width: var(--page-w);
             height: var(--page-h);
@@ -208,30 +207,19 @@
 
         /* Responsive typography for the inside message */
         .msg-title {
-            font-size: clamp(1.1rem, min(4.2vw, 6.2dvh), 3.75rem);
+            font-size: clamp(1.15rem, min(4.2vw, 7vh), 3.75rem);
             line-height: 1.1;
         }
         .msg-year {
-            font-size: clamp(0.8rem, min(2.5vw, 3.6dvh), 2.25rem);
+            font-size: clamp(0.85rem, min(2.5vw, 4.5vh), 2.25rem);
             letter-spacing: 0.22em;
         }
         .msg-body {
-            font-size: clamp(0.62rem, min(1.5vw, 2.5dvh), 1.25rem);
+            font-size: clamp(0.62rem, min(1.5vw, 2.8vh), 1.25rem);
             line-height: 1.4;
         }
         .msg-sign {
-            font-size: clamp(0.9rem, min(2.4vw, 3.8dvh), 1.875rem);
-        }
-        .msg-year {
-            font-size: clamp(0.95rem, 2.5vw, 2.25rem);
-            letter-spacing: 0.22em;
-        }
-        .msg-body {
-            font-size: clamp(0.7rem, 1.5vw, 1.25rem);
-            line-height: 1.45;
-        }
-        .msg-sign {
-            font-size: clamp(1.05rem, 2.4vw, 1.875rem);
+            font-size: clamp(0.9rem, min(2.4vw, 4.5vh), 1.875rem);
         }
 
         /* Flipping Front Flap (holds Front Cover + Inside Left Panel) */
@@ -325,28 +313,28 @@
         }
         .controls-bar.is-open {
             width: 80vw;
-        /* Mobile & Short Landscape Viewport Overrides */
-        @media (max-width: 768px), (max-height: 560px) {
+            margin-left: 10vw;
+        }
+
+        /* Mobile & Narrow Viewport Overrides (<= 768px) */
+        @media (max-width: 768px) {
             .card-wrapper {
-                --max-w: min(82vw, 340px);
-                --controls-reserve: 5.5rem;
-                --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
-                --page-w: calc(var(--page-h) / 1.38);
+                --controls-reserve: 6rem;
+                --page-w: min(82vw, 340px, calc((100dvh - var(--controls-reserve)) / 1.38));
+                --page-h: calc(var(--page-w) * 1.38);
                 margin-left: calc((100vw - var(--page-w)) / 2);
             }
 
-            /* When open on mobile or short landscape, fit the full 2-page spread inside 90vw */
+            /* When open on mobile, fit the full 2-page spread inside 90vw */
             .card-wrapper.is-open {
-                --max-w: 45vw;
-                --page-h: min(calc(100dvh - var(--controls-reserve)), calc(var(--max-w) * 1.38));
-                --page-w: calc(var(--page-h) / 1.38);
+                --page-w: min(45vw, calc((100dvh - var(--controls-reserve)) / 1.38));
+                --page-h: calc(var(--page-w) * 1.38);
                 margin-left: 50vw;
             }
 
             .controls-bar {
                 width: 100vw;
                 margin-left: 0;
-                margin-top: 0.85rem;
             }
 
             .controls-bar.is-open {
@@ -355,14 +343,43 @@
             }
 
             .card-inside-right .holly-divider {
-                margin-bottom: 0.4rem;
+                margin-bottom: 0.5rem;
             }
             .card-inside-right .msg-divider {
-                margin-top: 0.4rem;
-                margin-bottom: 0.4rem;
+                margin-top: 0.5rem;
+                margin-bottom: 0.5rem;
             }
             .msg-body {
-                margin-bottom: 0.4rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        /* Short landscape phones: keep the card centered cleanly with full height */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .card-wrapper {
+                --controls-reserve: 4.75rem;
+                --page-w: min(40vw, calc((100dvh - var(--controls-reserve)) / 1.38));
+                --page-h: calc(var(--page-w) * 1.38);
+                margin-left: calc((100vw - var(--page-w)) / 2);
+            }
+            .card-wrapper.is-open {
+                margin-left: 50vw;
+            }
+            .controls-bar,
+            .controls-bar.is-open {
+                width: 100vw;
+                margin-left: 0;
+                margin-top: 0.75rem;
+            }
+            .card-inside-right .holly-divider {
+                margin-bottom: 0.35rem;
+            }
+            .card-inside-right .msg-divider {
+                margin-top: 0.35rem;
+                margin-bottom: 0.35rem;
+            }
+            .msg-body {
+                margin-bottom: 0.35rem;
             }
         }
     </style>
