@@ -634,10 +634,10 @@
                 const spreadW = pageW * 2;
                 const spreadH = pageH;
 
-                // Keep natural 1x size unless the viewport is smaller than the open spread
-                const scaleX = (window.innerWidth * 0.92) / spreadW;
-                const scaleY = (window.innerHeight * 0.78) / spreadH;
-                const scale = Math.min(1, scaleX, scaleY);
+                // Target ~75% of the viewport width and height for the open two-page spread
+                const targetW = window.innerWidth * 0.75;
+                const targetH = window.innerHeight * 0.75;
+                const scale = Math.min(targetW / spreadW, targetH / spreadH);
 
                 card.style.setProperty('--open-scale', scale.toFixed(3));
             }
