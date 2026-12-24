@@ -7,7 +7,7 @@
 <img src="./qrcode-animated-xmas-card.png" alt="QR code" width="20%" height="20%" align="right" style="margin:0px 5%; padding: 5px;">
 
 - <ins>Website Owner</ins>: [@dark-teal-coder](github.com/dark-teal-coder)
-- <ins>First Published Date</ins>: 2024-12-28
+- <ins>First Published Date</ins>: 2026-12-23
 - <ins>Website URL</ins>: https://dark-teal-coder.github.io/web-animated-xmas-ecard-2026/
 
 ## Project
@@ -24,7 +24,7 @@
 
 ## Repository Description
 
-On this website, you can see basic and advanced English sentence patterns. Each sentence pattern has example sentences under the "model" section and its grammar and usage are explained under the "grammar" and "usage" sections. There are some writing exercises under "practice".   
+...
 
 ## Credits 
 
