@@ -24,7 +24,7 @@
 
 ## Repository Description
 
-...
+I used Gemini to create this animated Christmas e-card website. I spent about 15 minutes designing the e-card, then two hours debugging all the errors AI threw at me! 
 
 ## Credits 
 
