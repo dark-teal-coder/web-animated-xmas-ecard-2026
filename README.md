@@ -26,7 +26,7 @@
 
 A zero-build, single-file interactive Christmas e-card built with HTML, Tailwind CSS, inline SVG artwork, and HTML5 Canvas animations. Created with Gemini—roughly 15 minutes of designing the e-card, followed by two hours of debugging all the errors AI threw at me.
 
-## Features
+Features
 - **3D Card Flip & Keyboard Support:** Click the card, use the `Open Card` / `Close Card` button, or press `Enter` / `Space` to rotate the front flap (`rotateY(-180deg)`) into a two-page spread.
 - **Illustrated Winter Village & Greeting:** Custom SVG winter village cover and inside-left tree scene with a twinkling star, paired with a staggered reveal for *"Merry Christmas 2026"* and a personal note.
 - **Canvas Snow & Sparkles:** 75 animated snowflakes on the front cover canvas plus full-screen golden sparkle bursts on clicks and card openings.
