@@ -24,8 +24,6 @@
 
 ## Repository Description
 
-I used Gemini to create this animated Christmas e-card website. I spent about 15 minutes designing the e-card, then two hours debugging all the errors AI threw at me! 
-
 A zero-build, single-file interactive Christmas e-card built with HTML, Tailwind CSS, inline SVG artwork, and HTML5 Canvas animations. Created with Gemini—roughly 15 minutes of designing the e-card, followed by two hours of debugging all the errors AI threw at me.
 
 ## Features
