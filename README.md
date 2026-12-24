@@ -12,7 +12,7 @@
 
 ## Project
 
-- **Title**: *English Sentence Patterns Website*
+- **Title**: *Animated Xmas Card 2026 Website*
 - **Difficulty**:
   - [ ] Beginner
   - [ ] Intermediate
