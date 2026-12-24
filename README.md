@@ -36,6 +36,7 @@
 
 - [Creating a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
 - [QR Code Generator](https://me-qr.com/)
+- [Gemini](https://gemini.google.com/app)
 
 &nbsp;
 
