@@ -14,9 +14,9 @@
 
 - **Title**: *English Sentence Patterns Website*
 - **Difficulty**:
-  - [x] Beginner
+  - [ ] Beginner
   - [ ] Intermediate
-  - [ ] Advanced
+  - [x] Advanced
 - **Scale**:
   - [ ] Small
   - [ ] Medium
